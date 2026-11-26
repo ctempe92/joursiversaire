@@ -74,7 +74,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .psep{flex-basis:100%;height:0;border-top:2px solid var(--line);margin:4px 0}.grpbar[hidden]{display:none}
 .grpbar .chip{font-size:13.5px;padding:6px 8px;line-height:1.2;text-align:center}
 /* onglets */
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.tabsin{display:flex;gap:6px}
+.tabs{position:sticky;top:0;z-index:5;display:block;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
 .tab{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:none;color:var(--mut);cursor:pointer}
 .tab[aria-selected=true]{background:light-dark(var(--pl),var(--pd));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pa)}
 .chip.prof[aria-pressed=true]{background:light-dark(var(--pl),var(--pd));color:var(--ink);border-color:var(--pa)}
@@ -175,6 +176,7 @@ li.m{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4
  .filters{grid-template-columns:1fr}
  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
  .tab{flex:1;padding:8px 6px}
+ .tabsin{max-width:none}
  #app{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
  li.m{grid-template-columns:minmax(0,1fr) auto}
  li.m .when,li.m .acts{grid-column:1/-1}
@@ -218,11 +220,11 @@ li.m{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4
     </div>
   </div></header>
 
-  <nav class="tabs" role="tablist" aria-label="Sections">
+  <nav class="tabs" role="tablist" aria-label="Sections"><div class="wrap tabsin">
     <button class="tab" role="tab" data-tab="compteur">Compteur</button>
     <button class="tab" role="tab" data-tab="caps">Mes caps</button>
     <button class="tab" role="tab" data-tab="calc">Calculer</button>
-  </nav>
+  </div></nav>
 
   <main>
     <div id="t-compteur">
@@ -462,7 +464,7 @@ function shown(){const now=new Date(),fam=grpOn();
  L=L.filter(m=>(S.uf==='all'||m.u.id===S.uf)&&S.kinds.includes(m.k));
  return S.past?L.filter(m=>m.t<sod(now)).reverse():L.filter(m=>m.t>=sod(now))}
 function renderCaps(){const now=new Date(),P=selP(),p=P[0]||act(),fam=P.length>1,ap=allSel('people'),ae=allSel('events'),n=P.length;
- const sub=!n?'':n===S.profiles.length?' : tout':ap&&n===ofKind('people').length?' de toutes les personnes':ae&&n===ofKind('events').length?' de tous les événements':n===1?(isMe(p)?'':' de '+dn(p)):n<=3?' de '+P.map(x=>dn(x)).join(', ').replace(/, ([^,]*)$/,' et $1'):' de '+n+' profils';
+ const sub=!n?'':n===1?(isMe(p)?'':' de '+dn(p)):n===S.profiles.length?' : tout':ap&&n===ofKind('people').length?' de toutes les personnes':ae&&n===ofKind('events').length?' de tous les événements':n===1?(isMe(p)?'':' de '+dn(p)):n<=3?' de '+P.map(x=>dn(x)).join(', ').replace(/, ([^,]*)$/,' et $1'):' de '+n+' profils';
  $('#lt').textContent=(S.past?'Caps passés':'Prochains caps')+sub;
  $('#past').textContent=S.past?'Voir les caps à venir':'Voir les caps passés';
  $('#uf').innerHTML=[{id:'all',lab:'Toutes'},...U].map(u=>`<button class="chip" type="button" data-f="${u.id}" aria-pressed="${S.uf===u.id}"${u.c?` style="--c:${u.c}"`:''}>${u.c?'<span class="dot"></span>':''}${u.lab}</button>`).join('');
