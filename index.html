@@ -46,7 +46,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .btn.cal{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn.danger{border-color:var(--acc2);color:var(--acc2)}
-.btn.link.dl{color:var(--acc2)}
 /* accueil */
 .onb{min-height:100vh;display:grid;place-items:center;background:light-dark(#e9e1fb,#2a2340);color:var(--ink);padding:24px 16px}
 .onb .card{width:min(100%,560px)}
@@ -434,7 +433,7 @@ function renderHeader(){const p=act(),B=birth(p);
  const chip=q=>`<button class="chip prof" type="button" data-prof="${esc(q.id)}" aria-pressed="${capsTab?S.sel.includes(q.id):q.id===S.active}" style="${pvars(q.c)}"><span class="dot" style="--c:${pal(q.c).a}${isEv(q)?';border-radius:2px;transform:rotate(45deg)':''}"></span>${esc(q.name||'Moi')}</button>`;
  const PP=S.profiles.filter(q=>!isEv(q)),PE=S.profiles.filter(isEv);
  $('#profs').innerHTML=PP.map(chip).join('')+(PP.length&&PE.length?'<div class="psep" role="separator"></div>':'')+PE.map(chip).join('');
- $('#who').hidden=capsTab&&selP().length!==1;$('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button> <button class="btn link dl" type="button" id="del">Supprimer</button>`}
+ $('#who').hidden=capsTab&&selP().length!==1;$('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button>`}
 function renderTabs(){renderHeader();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  for(const t of['compteur','caps','calc'])$('#t-'+t).hidden=S.tab!==t;
  if(S.tab==='compteur'){renderNext();renderUnits();tick()}
@@ -572,7 +571,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id==='edit')openSheet(act());
  else if(t.id==='ecancel')closeSheet();
  else if(t.id==='edel'){const p=editing;closeSheet();delProfile(p)}
- else if(t.id==='del'){const p=act();if(p)delProfile(p)}
  else if(t.id==='tundo')undoDel();
  else if(t.id==='more'){limit+=25;renderCaps()}
  else if(t.id==='past'){S.past=!S.past;limit=25;save();renderCaps()}
