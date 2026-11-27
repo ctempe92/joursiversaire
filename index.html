@@ -46,6 +46,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .btn.cal{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn.danger{border-color:var(--acc2);color:var(--acc2)}
+.btn.link.dl{color:var(--acc2)}
 /* accueil */
 .onb{min-height:100vh;display:grid;place-items:center;background:light-dark(#e9e1fb,#2a2340);color:var(--ink);padding:24px 16px}
 .onb .card{width:min(100%,560px)}
@@ -170,7 +171,9 @@ li.m{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4
 /* fenêtre, toast, confettis */
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(8,12,18,.6);display:grid;place-items:center;padding:16px}
 .sheet .card{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(100%,560px);max-height:92vh;overflow:auto}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);display:flex;align-items:center;gap:14px}
+.toast[hidden]{display:none}
+.tundo{font:inherit;font-weight:800;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--bg);background:none;color:var(--bg);cursor:pointer;flex:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @media(max-width:760px){
  .filters{grid-template-columns:1fr}
@@ -310,7 +313,7 @@ li.m{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4
     </div>
   </div>
 </div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button class="tundo" type="button" id="tundo" hidden>Annuler</button></div>
 <canvas id="fx" hidden></canvas>
 
 <script>
@@ -431,7 +434,7 @@ function renderHeader(){const p=act(),B=birth(p);
  const chip=q=>`<button class="chip prof" type="button" data-prof="${esc(q.id)}" aria-pressed="${capsTab?S.sel.includes(q.id):q.id===S.active}" style="${pvars(q.c)}"><span class="dot" style="--c:${pal(q.c).a}${isEv(q)?';border-radius:2px;transform:rotate(45deg)':''}"></span>${esc(q.name||'Moi')}</button>`;
  const PP=S.profiles.filter(q=>!isEv(q)),PE=S.profiles.filter(isEv);
  $('#profs').innerHTML=PP.map(chip).join('')+(PP.length&&PE.length?'<div class="psep" role="separator"></div>':'')+PE.map(chip).join('');
- $('#who').hidden=capsTab&&selP().length!==1;$('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button>`}
+ $('#who').hidden=capsTab&&selP().length!==1;$('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button> <button class="btn link dl" type="button" id="del">Supprimer</button>`}
 function renderTabs(){renderHeader();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  for(const t of['compteur','caps','calc'])$('#t-'+t).hidden=S.tab!==t;
  if(S.tab==='compteur'){renderNext();renderUnits();tick()}
@@ -495,7 +498,11 @@ function renderCalc(){$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed'
  el.innerHTML=`<span>${verb}</span><b>${cal}</b><span>${same?'aujourd’hui':fW.format(t)+' · '+rel(t,now)}</span><div class="ag">${U.map(u=>{const v=val(B,u,t);return `<div><small style="--c:${u.c}"><span class="dot"></span>${u.lab}</small><strong>${u.cal?nf2.format(Math.floor(v*100)/100):nf.format(Math.floor(v))}</strong></div>`}).join('')}</div>`}
 
 /* ---------- partage, toast, confettis ---------- */
-let tt;function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+let tt,undo=null;function toast(msg,canUndo){const el=$('#toast');$('#tmsg').textContent=msg;$('#tundo').hidden=!canUndo;if(!canUndo)undo=null;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true;undo=null},canUndo?7000:2600)}
+function delProfile(p){const i=S.profiles.indexOf(p);if(i<0)return;undo={p,i,active:S.active,sel:[...(S.sel||[])]};
+ S.profiles.splice(i,1);S.sel=(S.sel||[]).filter(x=>x!==p.id);if(S.active===p.id)S.active=S.sel[0]||(S.profiles[0]?S.profiles[0].id:null);
+ cache.clear();fxDone=false;limit=25;save();renderAll();toast('Supprimé : '+(dn(p)||'Moi'),true)}
+function undoDel(){if(!undo)return;const u=undo;undo=null;S.profiles.splice(Math.min(u.i,S.profiles.length),0,u.p);S.active=u.active;S.sel=u.sel;cache.clear();save();renderAll();toast('Restauré : '+(dn(u.p)||'Moi'))}
 function copy(txt,ok){try{navigator.clipboard.writeText(txt).then(()=>toast(ok),()=>toast('Copie impossible : '+txt.slice(0,80)))}catch(e){toast('Copie impossible')}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx');cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext('2d');
  const P=Array.from({length:160},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:U[Math.floor(Math.random()*7)].c,w:6+Math.random()*6}));
@@ -564,8 +571,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id==='add')openSheet(null);
  else if(t.id==='edit')openSheet(act());
  else if(t.id==='ecancel')closeSheet();
- else if(t.id==='edel'){if(!delArm){delArm=true;t.textContent='Confirmer la suppression';return}
-  S.profiles=S.profiles.filter(p=>p!==editing);S.active=S.profiles[0]?S.profiles[0].id:null;cache.clear();save();closeSheet();renderAll()}
+ else if(t.id==='edel'){const p=editing;closeSheet();delProfile(p)}
+ else if(t.id==='del'){const p=act();if(p)delProfile(p)}
+ else if(t.id==='tundo')undoDel();
  else if(t.id==='more'){limit+=25;renderCaps()}
  else if(t.id==='past'){S.past=!S.past;limit=25;save();renderCaps()}
  else if(t.id==='copy'){const txt=shown().slice(0,limit).map(m=>'• '+nameN(m.N,m.u)+(grpOn()?' ('+m.p.name+')':'')+' — '+dateLong(m)).join('\n');copy(txt,'Liste copiée')}
