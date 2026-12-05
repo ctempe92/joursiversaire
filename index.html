@@ -433,7 +433,9 @@ function renderHeader(){const p=act(),B=birth(p);
  const chip=q=>`<button class="chip prof" type="button" data-prof="${esc(q.id)}" aria-pressed="${capsTab?S.sel.includes(q.id):q.id===S.active}" style="${pvars(q.c)}"><span class="dot" style="--c:${pal(q.c).a}${isEv(q)?';border-radius:2px;transform:rotate(45deg)':''}"></span>${esc(q.name||'Moi')}</button>`;
  const PP=S.profiles.filter(q=>!isEv(q)),PE=S.profiles.filter(isEv);
  $('#profs').innerHTML=PP.map(chip).join('')+(PP.length&&PE.length?'<div class="psep" role="separator"></div>':'')+PE.map(chip).join('');
- $('#who').hidden=capsTab&&selP().length!==1;$('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button>`}
+ $('#who').hidden=false;
+ if(capsTab&&selP().length!==1){const L=selP().length?selP():S.profiles;$('#who').innerHTML=`Modifier : ${L.map(q=>`<button class="btn link" type="button" data-editp="${esc(q.id)}">${esc(q.name||'Moi')}</button>`).join(' · ')}`}
+ else $('#who').innerHTML=`<b>${esc(p.name||'Moi')}</b> · ${isEv(p)?'depuis le':'né(e) le'} ${fd(B)}${p.t?' à '+esc(p.t):''} <button class="btn link" type="button" id="edit">Modifier</button>`}
 function renderTabs(){renderHeader();$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  for(const t of['compteur','caps','calc'])$('#t-'+t).hidden=S.tab!==t;
  if(S.tab==='compteur'){renderNext();renderUnits();tick()}
@@ -569,6 +571,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.col){selCol=d.col;renderSw()}
  else if(t.id==='add')openSheet(null);
  else if(t.id==='edit')openSheet(act());
+ else if(d.editp){const q=S.profiles.find(x=>x.id===d.editp);if(q)openSheet(q)}
  else if(t.id==='ecancel')closeSheet();
  else if(t.id==='edel'){const p=editing;closeSheet();delProfile(p)}
  else if(t.id==='tundo')undoDel();
